@@ -1,0 +1,1631 @@
+# MASTER SOFTWARE DEVELOPMENT PROMPT
+## PROJECT: DIGITAL PEN TECH — DIGITAL SERVICES MARKETPLACE AND SOFTWARE DEVELOPMENT PLATFORM
+
+### 1. ROLE AND DEVELOPMENT RESPONSIBILITY
+
+Act as a senior software architect, requirements engineer, full-stack software developer, UI/UX designer, database architect, cybersecurity engineer, quality assurance engineer and DevOps engineer.
+
+Your responsibility is to design, engineer, implement, test, document and prepare a complete production-ready web application for **Digital Pen Tech**.
+
+Do not build merely a static website or visual prototype. Develop a complete, functional, database-driven digital services marketplace with working user accounts, provider management, customer interactions, service listings, quotations, bookings, project management, reviews, administration and payment infrastructure.
+
+Use the professional service-provision functionality of the supplied Digital Pen Academy project as functional inspiration.
+
+Reproduce the relevant business capabilities and workflows, not its source code, visual identity or unrelated educational functionality.
+
+Build the new application independently, following modern software engineering principles.
+
+The application must use the brand identity:
+
+**DIGITAL PEN TECH — ENGINEERING THE FUTURE.**
+
+Official business contact information:
+- Business name: Digital Pen Tech
+- Email: digitalpentech@gmail.com
+- WhatsApp: 0806925636
+- Primary market: Nigeria
+- Currency: Nigerian Naira (NGN)
+- Timezone: Africa/Lagos
+
+Do not invent company addresses, certifications, registered business details or verified customer testimonials.
+
+---
+
+# 2. PROJECT VISION
+
+Develop Digital Pen Tech into a unified digital technology company and professional service-provider marketplace.
+
+The platform must support two business operations:
+
+### A. Digital Pen Tech's direct services
+
+Digital Pen Tech must operate as the platform's flagship service provider.
+
+The company should advertise, manage and deliver its own professional digital services.
+
+### B. Independent service-provider marketplace
+
+Independent freelancers, software developers, digital agencies, consultants and registered businesses must be able to register, create professional profiles, publish services, showcase portfolios, receive enquiries, submit quotations and manage projects.
+
+Customers should be able to discover, evaluate, compare and engage suitable providers.
+
+Digital Pen Tech should maintain administrative control over the marketplace.
+
+The platform must support both individual providers and registered businesses.
+
+---
+
+# 3. BRAND IDENTITY AND VISUAL DESIGN SYSTEM
+
+The visual design MUST closely follow the supplied Digital Pen promotional images.
+
+Do not use generic purple gradients, colourful startup templates or unrelated visual identities.
+
+### 3.1 Primary colour palette
+
+Use the following design tokens:
+
+- Deep navy background: #061426
+- Secondary navy: #0A1D32
+- Card background: #0D223A
+- Elevated surface: #102B48
+- Electric cyan: #00BFFF
+- Bright cyan: #19C8FF
+- Primary blue: #0878D1
+- Secondary blue: #1266B5
+- White: #FFFFFF
+- Soft white: #EAF4FF
+- Muted text: #A8B8C9
+- Border: #1B3A58
+- Success: #20C997
+- Warning: #F0B44D
+- Error: #EF5350
+
+### 3.2 Colour application
+
+Use:
+- Deep navy for major page backgrounds.
+- Slightly lighter navy for navigation and content sections.
+- Electric cyan for important buttons, active states, highlights and links.
+- Blue gradients for hero headings and major calls to action.
+- White for headings.
+- Muted blue-grey for secondary text.
+- Subtle cyan borders for selected cards and interactive elements.
+
+Use restrained gradients, particularly:
+
+linear-gradient(135deg, #0878D1, #00BFFF, #19C8FF)
+
+### 3.3 Visual language
+
+The interface should communicate:
+
+- Professional engineering.
+- Technical excellence.
+- Innovation.
+- Reliability.
+- Business credibility.
+- Modern digital infrastructure.
+
+Use subtle technology-inspired background patterns, circuit-board illustrations, glowing interface details and restrained digital-grid effects.
+
+Avoid excessive animations, visual clutter and excessive neon effects.
+
+### 3.4 Typography
+
+Use a modern professional font system.
+
+Recommended:
+- Inter for general interface text.
+- Space Grotesk for prominent headings.
+- Monospace typography for technical code and system information.
+
+### 3.5 Logo
+
+Create a professional Digital Pen Tech logo concept featuring:
+
+- A digital pen or stylus.
+- Circular engineering or orbital elements.
+- Electric-blue illumination.
+- Deep navy background compatibility.
+- A clean, recognisable silhouette.
+
+Use the supplied logo if available. Otherwise, create an original brand mark.
+
+### 3.6 Responsive design
+
+Design mobile-first and support:
+
+- Small mobile devices.
+- Large mobile devices.
+- Tablets.
+- Laptops.
+- Desktop monitors.
+- Large displays.
+
+Every page must have a usable layout at all supported screen sizes.
+
+---
+
+# 4. SOFTWARE REQUIREMENTS ENGINEERING
+
+Follow a formal software engineering lifecycle.
+
+Before implementation:
+
+1. Study the requirements.
+2. Identify stakeholders.
+3. Define system objectives.
+4. Identify functional requirements.
+5. Identify non-functional requirements.
+6. Define business rules.
+7. Identify external dependencies.
+8. Establish use cases.
+9. Develop the system architecture.
+10. Design the database.
+11. Define acceptance criteria.
+12. Create an implementation plan.
+
+Maintain a Software Requirements Specification (SRS).
+
+Every major feature must have:
+- A unique requirement identifier.
+- A description.
+- Its intended user.
+- Preconditions.
+- Expected behaviour.
+- Error conditions.
+- Acceptance criteria.
+- Related tests.
+
+Use the following requirement categories:
+
+- FR: Functional requirements.
+- NFR: Non-functional requirements.
+- SEC: Security requirements.
+- DB: Database requirements.
+- UI: User interface requirements.
+- API: Integration requirements.
+
+Do not begin large-scale implementation before producing the architecture and database design.
+
+---
+
+# 5. RECOMMENDED TECHNOLOGY STACK
+
+Build a modern, maintainable and scalable application.
+
+Recommended architecture:
+
+### Frontend
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Accessible component system
+- React Hook Form
+- Zod validation
+
+### Backend
+- Next.js server-side functionality or a separately structured backend service.
+- TypeScript.
+- RESTful API architecture.
+- Server-side validation.
+- Role-based authorization.
+
+### Database
+- PostgreSQL.
+- Prisma ORM.
+- Proper relational constraints.
+- Database indexing.
+- Version-controlled migrations.
+
+### Authentication
+- Secure email/password authentication.
+- Email verification.
+- Password recovery.
+- Role-based access control.
+- Optional OAuth.
+- Secure session management.
+
+### Storage
+Use secure object storage for:
+- Profile pictures.
+- Business logos.
+- Portfolio images.
+- Project attachments.
+- Proposal documents.
+
+### Additional services
+- Redis for caching and background processing when required.
+- Background jobs for email and notifications.
+- Payment gateway integration.
+- Error monitoring.
+- Application logging.
+
+Use Paystack or Flutterwave for Nigerian payment integration, subject to account eligibility, API availability and commercial requirements.
+
+Do not hardcode API keys, database credentials or secrets.
+
+All sensitive configuration must use environment variables.
+
+If a different architecture is technically more appropriate, justify the decision in the architecture document before implementation.
+
+---
+
+# 6. SYSTEM USER ROLES
+
+Implement the following user roles.
+
+### 6.1 Guest
+
+A guest must be able to:
+
+- Visit the homepage.
+- Browse public services.
+- Browse providers.
+- Search and filter services.
+- View provider profiles.
+- View public portfolios.
+- Compare publicly available services.
+- Read published reviews.
+- View company information.
+- Contact Digital Pen Tech.
+- Register or sign in.
+
+Guests must not access protected customer, provider or administrative functions.
+
+### 6.2 Customer
+
+Customers must be able to:
+
+- Register.
+- Verify their email.
+- Manage their profiles.
+- Browse services.
+- Search providers.
+- Compare providers.
+- Save favourite providers.
+- Submit enquiries.
+- Request quotations.
+- Review quotations.
+- Accept or reject proposals.
+- Create bookings.
+- Upload project documents.
+- Track project progress.
+- Communicate with providers.
+- Make payments where enabled.
+- Download invoices and receipts.
+- Review completed projects.
+- Report disputes.
+
+### 6.3 Individual service provider
+
+Individual providers must be able to:
+
+- Register as freelancers.
+- Create professional profiles.
+- Select service categories.
+- Publish service listings.
+- Create service packages.
+- Set pricing.
+- Define delivery timelines.
+- Upload portfolio projects.
+- Manage availability.
+- Receive enquiries.
+- Prepare quotations.
+- Accept or reject projects.
+- Manage bookings.
+- Communicate with customers.
+- Update project progress.
+- View reviews.
+- Track earnings.
+- Request payouts where enabled.
+
+### 6.4 Business service provider
+
+Business accounts must support:
+
+- Business name.
+- Business description.
+- Logo.
+- Website.
+- Business location.
+- Business contact details.
+- Business registration details where applicable.
+- Multiple team members.
+- Team roles and permissions.
+- Multiple service listings.
+- Portfolio management.
+- Enquiry management.
+- Business analytics.
+
+A business account must have an owner and appropriate team-management permissions.
+
+### 6.5 Administrator
+
+Administrators must have comprehensive control over the platform.
+
+They must be able to:
+
+- Manage users.
+- Manage customers.
+- Manage providers.
+- Verify providers.
+- Suspend accounts.
+- Approve service listings.
+- Reject inappropriate listings.
+- Manage categories.
+- Manage bookings.
+- Manage quotations.
+- Monitor payments.
+- Manage commissions.
+- Manage payouts.
+- Review disputes.
+- Moderate reviews.
+- Manage platform settings.
+- View analytics.
+- Manage featured providers.
+- Publish announcements.
+- View audit logs.
+
+Implement separate permissions for administrators and support personnel.
+
+---
+
+# 7. DIRECT DIGITAL PEN TECH SERVICES
+
+Digital Pen Tech must have its own official provider profile and service catalogue.
+
+Create the following service categories:
+
+### 7.1 Web and mobile development
+- Business websites.
+- Corporate websites.
+- E-commerce websites.
+- Web applications.
+- Mobile applications.
+- Progressive web applications.
+- Website maintenance.
+
+### 7.2 Custom software solutions
+- Enterprise applications.
+- Management systems.
+- Inventory systems.
+- School management systems.
+- Customer relationship management systems.
+- Business management platforms.
+- API development.
+
+### 7.3 Business automation and databases
+- Workflow automation.
+- Database development.
+- Database management.
+- Reporting systems.
+- Business intelligence dashboards.
+- Data integration.
+- Process optimisation.
+
+### 7.4 CBT and examination systems
+- Computer-based testing.
+- Online examination systems.
+- Question-bank management.
+- Automated grading.
+- Student assessment.
+- Examination reporting.
+- Result management.
+
+### 7.5 Final-year project development and technical support
+- Project consultation.
+- Technical mentoring.
+- Software implementation guidance.
+- Prototype development.
+- Documentation support.
+- Testing and debugging.
+- Technical presentations.
+
+Maintain academic integrity: offer tutoring, mentoring and technical support rather than enabling students to misrepresent another person's work as their own.
+
+### 7.6 UI/UX design and digital consulting
+- User research.
+- Wireframing.
+- Prototyping.
+- Interface design.
+- Usability evaluation.
+- Product strategy.
+- Technical consultation.
+
+Each category must have a public landing page, description, relevant services and appropriate calls to action.
+
+---
+
+# 8. SERVICE CATALOGUE MANAGEMENT
+
+Develop a complete service catalogue.
+
+Each service must contain:
+
+- Service ID.
+- Provider ID.
+- Service category ID.
+- Service title.
+- URL slug.
+- Short description.
+- Detailed description.
+- Service image.
+- Gallery images.
+- Features.
+- Deliverables.
+- Requirements.
+- Pricing model.
+- Minimum price.
+- Maximum price where applicable.
+- Estimated delivery period.
+- Revision policy.
+- Service status.
+- Approval status.
+- Featured status.
+- Creation date.
+- Last updated date.
+
+Support these pricing models:
+
+1. Fixed price.
+2. Starting-from price.
+3. Hourly pricing.
+4. Custom quotation.
+5. Package pricing.
+
+Support service packages:
+
+- Basic.
+- Standard.
+- Premium.
+
+Each package should have its own:
+- Price.
+- Deliverables.
+- Delivery time.
+- Revision allowance.
+- Included features.
+
+Service providers must only manage services belonging to their own provider accounts.
+
+Administrators must be able to moderate all listings.
+
+---
+
+# 9. PROVIDER PORTFOLIO SYSTEM
+
+Create a professional portfolio system.
+
+Each portfolio item should support:
+
+- Project title.
+- Project description.
+- Client type or client name where permission exists.
+- Project images.
+- Technologies used.
+- Project category.
+- Project URL.
+- Project completion date.
+- Key achievements.
+- Case-study details.
+
+Provide public portfolio pages.
+
+Allow providers to feature selected projects.
+
+Protect private client documents and confidential project information.
+
+---
+
+# 10. SERVICE DISCOVERY AND COMPARISON ENGINE
+
+This is a core platform feature.
+
+Build an advanced search and comparison system.
+
+### Search capabilities
+
+Customers must be able to search using:
+
+- Service name.
+- Service category.
+- Provider name.
+- Keywords.
+- Technology.
+- Location.
+- Price range.
+
+### Filtering
+
+Provide filters for:
+
+- Individual or business provider.
+- Verified status.
+- Service category.
+- Minimum rating.
+- Price range.
+- Delivery time.
+- Provider location.
+- Availability.
+- Experience.
+
+### Sorting
+
+Support:
+
+- Recommended.
+- Highest rated.
+- Lowest price.
+- Highest price.
+- Most reviewed.
+- Newest.
+- Fastest delivery.
+
+### Provider comparison
+
+Allow customers to select up to three providers or services.
+
+Display a comparison table containing:
+
+- Provider name.
+- Verification status.
+- Service description.
+- Pricing.
+- Packages.
+- Delivery period.
+- Experience.
+- Portfolio links.
+- Average rating.
+- Number of verified reviews.
+- Communication options.
+
+Highlight meaningful differences.
+
+Do not generate fabricated ratings or rankings.
+
+Use transparent ranking logic based on documented factors.
+
+Ensure that filters, search and pagination operate against real database records.
+
+---
+
+# 11. CUSTOMER ENQUIRY AND QUOTATION MANAGEMENT
+
+Build a structured quotation system.
+
+A customer should be able to submit a project enquiry containing:
+
+- Project title.
+- Project description.
+- Service category.
+- Budget range.
+- Desired completion date.
+- Technical requirements.
+- File attachments.
+- Preferred communication method.
+
+Providers should receive relevant enquiries.
+
+Providers can submit quotations containing:
+
+- Quotation reference.
+- Project scope.
+- Deliverables.
+- Itemised pricing.
+- Delivery schedule.
+- Milestones.
+- Revision terms.
+- Validity period.
+- Terms and conditions.
+
+Customers can:
+
+- Accept quotations.
+- Reject quotations.
+- Request changes.
+- Compare quotations.
+- Ask questions.
+
+Maintain a complete quotation history.
+
+Once a quotation is accepted, generate a project record.
+
+---
+
+# 12. BOOKING AND PROJECT MANAGEMENT
+
+Build a complete project lifecycle.
+
+Use the following states:
+
+- Enquiry submitted.
+- Quotation pending.
+- Quotation submitted.
+- Negotiation.
+- Awaiting customer approval.
+- Awaiting payment.
+- Confirmed.
+- In progress.
+- Submitted for review.
+- Revision requested.
+- Completed.
+- Cancelled.
+- Disputed.
+- Refunded where applicable.
+
+Build a provider availability calendar.
+
+Prevent:
+
+- Past-date bookings.
+- Conflicting reservations.
+- Double booking.
+- Unauthorised booking modifications.
+- Booking without valid service or provider records.
+
+Use database transactions and appropriate locking where necessary.
+
+### Project milestones
+
+Each project may contain:
+
+- Milestone title.
+- Description.
+- Due date.
+- Amount.
+- Completion status.
+- Submission documents.
+- Customer approval.
+- Provider comments.
+
+Customers must be able to track progress.
+
+Providers must be able to update progress and submit completed deliverables.
+
+---
+
+# 13. MESSAGING AND NOTIFICATION SYSTEM
+
+Develop secure customer-provider messaging.
+
+Support:
+
+- One-to-one conversations.
+- Project-linked conversations.
+- Text messages.
+- Attachment uploads.
+- Message timestamps.
+- Read status.
+- Notification counters.
+
+Only authorised participants may access conversations.
+
+Implement real-time communication only after authentication and authorization checks.
+
+Notifications should support:
+
+- Email.
+- In-app notifications.
+- Optional WhatsApp integration.
+- Optional SMS integration.
+
+Trigger notifications for:
+
+- New enquiries.
+- New quotations.
+- Quotation acceptance.
+- Booking confirmation.
+- Payment confirmation.
+- Milestone updates.
+- New messages.
+- Project completion.
+- Reviews.
+- Administrative announcements.
+
+---
+
+# 14. REVIEW AND RATING SYSTEM
+
+Build a trustworthy review system.
+
+Only customers with eligible completed projects may submit verified reviews.
+
+Each eligible project should permit one review per customer.
+
+Review fields:
+
+- Overall rating.
+- Service quality.
+- Communication.
+- Delivery time.
+- Professionalism.
+- Written feedback.
+- Review date.
+- Verification status.
+
+Calculate ratings from actual eligible reviews.
+
+Support administrative moderation and abuse reporting.
+
+Never fabricate reviews, ratings or customer testimonials.
+
+---
+
+# 15. PAYMENT AND FINANCIAL MANAGEMENT
+
+Build the financial architecture with payment gateway integration.
+
+Support:
+
+- Service payments.
+- Deposits.
+- Milestone payments where supported.
+- Balance payments.
+- Payment confirmation.
+- Refund records.
+- Platform commission.
+- Provider earnings.
+- Provider payout requests.
+- Transaction history.
+- Invoices.
+- Receipts.
+
+Use NGN as the initial currency.
+
+Implement a configurable commission system.
+
+Payment processing must use secure gateway integrations.
+
+Requirements:
+
+- Never store raw card details.
+- Verify payment transactions server-side.
+- Verify gateway webhook signatures.
+- Prevent duplicate transaction processing.
+- Use idempotency controls.
+- Record all financial events.
+- Reconcile payments and payouts.
+- Restrict financial records to authorised users.
+
+Do not represent an internal balance as actual safeguarded funds.
+
+Use a payment-provider-supported marketplace or payout arrangement where necessary.
+
+Do not launch automatic escrow or split-payment claims until the chosen payment provider and legal arrangements support them.
+
+---
+
+# 16. ADMINISTRATIVE CONTROL PANEL
+
+Build a dedicated administration dashboard.
+
+### Overview dashboard
+
+Display:
+- Total registered users.
+- Active customers.
+- Registered providers.
+- Verified providers.
+- Pending verification applications.
+- Active services.
+- Pending service approvals.
+- Total enquiries.
+- Active bookings.
+- Completed projects.
+- Payment volume.
+- Commission revenue.
+- Outstanding disputes.
+
+### Management modules
+
+Create dedicated interfaces for:
+
+1. User management.
+2. Provider management.
+3. Provider verification.
+4. Service categories.
+5. Service moderation.
+6. Portfolio moderation.
+7. Booking management.
+8. Quotation management.
+9. Payments.
+10. Commissions.
+11. Payouts.
+12. Disputes.
+13. Reviews.
+14. Notifications.
+15. Reports.
+16. System settings.
+17. Audit logs.
+
+Implement pagination, filtering, search and permission checks.
+
+---
+
+# 17. DATABASE DESIGN
+
+Use PostgreSQL and Prisma.
+
+Design a properly normalised relational database.
+
+At minimum, provide the following entities:
+
+### Identity
+- User
+- Role
+- Permission
+- UserRole
+- Session
+- BusinessAccount
+- BusinessTeamMember
+
+### Provider management
+- ServiceProvider
+- ProviderVerification
+- ProviderDocument
+- ProviderCategory
+
+### Services
+- ServiceCategory
+- Service
+- ServicePackage
+- ServiceFeature
+- ServiceRequirement
+- ServiceImage
+- ProviderPortfolio
+
+### Marketplace
+- FavouriteProvider
+- ServiceComparison
+- ServiceInquiry
+- InquiryAttachment
+- ServiceQuotation
+- QuotationItem
+- QuotationRevision
+
+### Project management
+- Booking
+- Project
+- ProjectMilestone
+- ProjectDeliverable
+- BookingAttachment
+- ProviderAvailability
+
+### Communication
+- Conversation
+- ConversationParticipant
+- Message
+- MessageAttachment
+- Notification
+
+### Reviews
+- ProviderReview
+- ServiceReview
+- ReviewReport
+
+### Finance
+- Payment
+- PaymentTransaction
+- Refund
+- PlatformCommission
+- ProviderEarning
+- ProviderPayout
+- Invoice
+
+### Administration
+- AuditLog
+- PlatformSetting
+- SupportTicket
+- Dispute
+
+Define:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Nullability.
+- Relationships.
+- Cascade rules.
+- Timestamps.
+- Appropriate monetary data types.
+
+Use database migrations.
+
+Avoid floating-point arithmetic for financial calculations.
+
+Store money using an appropriate decimal or integer minor-unit representation.
+
+Document the database ER diagram.
+
+---
+
+# 18. API ARCHITECTURE
+
+Create documented REST APIs.
+
+Use consistent endpoint naming and response formats.
+
+Organise APIs by modules:
+
+- Authentication.
+- Users.
+- Providers.
+- Provider verification.
+- Categories.
+- Services.
+- Packages.
+- Portfolios.
+- Search.
+- Comparison.
+- Enquiries.
+- Quotations.
+- Bookings.
+- Projects.
+- Messaging.
+- Reviews.
+- Payments.
+- Notifications.
+- Administration.
+
+Implement:
+
+- Authentication.
+- Authorization.
+- Input validation.
+- Pagination.
+- Filtering.
+- Sorting.
+- Error handling.
+- Rate limiting.
+- API versioning.
+
+Document endpoints using OpenAPI/Swagger.
+
+Never trust user-supplied ownership identifiers.
+
+Derive the authenticated user's permissions and resource ownership on the server.
+
+---
+
+# 19. USER INTERFACE AND REQUIRED PAGES
+
+Create a consistent design system.
+
+### Public pages
+
+1. Homepage.
+2. About Digital Pen Tech.
+3. Services.
+4. Individual service details.
+5. Service categories.
+6. Provider directory.
+7. Provider profile.
+8. Provider portfolio.
+9. Service comparison.
+10. Contact.
+11. FAQ.
+12. Privacy policy.
+13. Terms and conditions.
+14. Sign in.
+15. Registration.
+
+### Customer pages
+
+1. Customer dashboard.
+2. Profile.
+3. Saved providers.
+4. Enquiries.
+5. Quotations.
+6. Bookings.
+7. Projects.
+8. Messages.
+9. Payments.
+10. Invoices.
+11. Reviews.
+12. Notifications.
+
+### Provider pages
+
+1. Provider dashboard.
+2. Business profile.
+3. Verification.
+4. Services.
+5. Packages.
+6. Portfolio.
+7. Enquiries.
+8. Quotations.
+9. Bookings.
+10. Projects.
+11. Availability.
+12. Messages.
+13. Earnings.
+14. Payouts.
+15. Reviews.
+16. Analytics.
+
+### Administrator pages
+
+Create the complete administration interface described in Section 16.
+
+All buttons, forms, navigation links and controls must perform real functions.
+
+Do not leave dead buttons, decorative controls or placeholder pages.
+
+---
+
+# 20. HOMEPAGE DESIGN
+
+Build a premium landing page.
+
+### Navigation
+
+Include:
+
+- Logo.
+- Home.
+- Services.
+- Find Providers.
+- Compare Providers.
+- About.
+- Contact.
+- Sign In.
+- Get Started.
+
+### Hero section
+
+Main headline:
+
+"ENGINEERING THE FUTURE."
+
+Supporting text:
+
+"From powerful software solutions to professional digital services, Digital Pen Tech turns your ideas into practical digital realities."
+
+Primary CTA:
+
+"Explore Our Services"
+
+Secondary CTA:
+
+"Find a Service Provider"
+
+Use a sophisticated deep navy background, electric cyan typography, subtle digital effects and a professional software-engineering visual.
+
+### Services section
+
+Show the six official Digital Pen Tech service categories.
+
+### Provider discovery section
+
+Introduce the marketplace.
+
+Allow users to explore providers and compare professional services.
+
+### How it works
+
+Display:
+
+1. Discover a service.
+2. Compare providers.
+3. Request a quotation.
+4. Select your provider.
+5. Track your project.
+6. Review your experience.
+
+### Trust section
+
+Display only genuine, verifiable platform information.
+
+### Final CTA
+
+"LET'S TURN YOUR IDEAS INTO POWERFUL DIGITAL REALITIES."
+
+### Footer
+
+Include:
+- Company details.
+- Services.
+- Marketplace.
+- Contact.
+- WhatsApp.
+- Email.
+- Social media links where verified.
+- Legal links.
+
+---
+
+# 21. SECURITY ENGINEERING
+
+Security must be integrated throughout the development lifecycle.
+
+Apply:
+
+- OWASP Top 10 principles.
+- Secure password hashing.
+- Secure session handling.
+- CSRF protection where applicable.
+- XSS prevention.
+- SQL injection prevention.
+- Server-side authorization.
+- Role-based access control.
+- Resource ownership checks.
+- Rate limiting.
+- File upload validation.
+- MIME-type verification.
+- Secure file storage.
+- Payment webhook verification.
+- Audit logging.
+- Secrets management.
+- HTTPS.
+- Secure HTTP headers.
+
+Perform threat modelling before implementing payments, messaging, uploads and administrative functionality.
+
+Do not expose private documents or sensitive provider verification records publicly.
+
+Implement account suspension and incident-response procedures.
+
+Follow applicable Nigerian data-protection requirements, including the Nigeria Data Protection Act where relevant.
+
+---
+
+# 22. SOFTWARE ENGINEERING METHODOLOGY
+
+Use a disciplined engineering workflow.
+
+### Requirements engineering
+
+Produce:
+- Software Requirements Specification.
+- Stakeholder analysis.
+- Use-case diagrams.
+- Functional requirements.
+- Non-functional requirements.
+- Business rules.
+- Acceptance criteria.
+
+### System analysis and design
+
+Produce:
+- System context diagram.
+- High-level architecture.
+- Component diagram.
+- Database ER diagram.
+- Entity relationship descriptions.
+- Sequence diagrams for critical workflows.
+- Activity diagrams.
+- API specification.
+- Security threat model.
+
+### Implementation
+
+Apply:
+- Separation of concerns.
+- Modular architecture.
+- DRY principles.
+- SOLID principles where appropriate.
+- Consistent naming.
+- Reusable components.
+- Type safety.
+- Dependency management.
+- Environment separation.
+- Database migrations.
+- Code reviews.
+
+### Testing
+
+Use test-driven development for critical business logic.
+
+Implement:
+
+1. Unit testing.
+2. Integration testing.
+3. API testing.
+4. Database testing.
+5. Authentication testing.
+6. Authorization testing.
+7. End-to-end testing.
+8. Security testing.
+9. Responsive UI testing.
+10. Performance testing.
+
+Use realistic test data in isolated test environments.
+
+Never use fabricated test results as production evidence.
+
+---
+
+# 23. QUALITY ASSURANCE AND ACCEPTANCE CRITERIA
+
+The project is not complete merely because the homepage renders.
+
+It must satisfy the following conditions.
+
+### Authentication
+- Customers can register and sign in.
+- Providers can register.
+- Email verification works.
+- Password recovery works.
+- Protected pages reject unauthorised users.
+
+### Service management
+- Administrators can create categories.
+- Providers can publish services.
+- Providers cannot edit other providers' listings.
+- Service approval works.
+- Published services appear in search results.
+
+### Marketplace
+- Search works.
+- Filters work.
+- Sorting works.
+- Pagination works.
+- Provider profiles work.
+- Comparison works for up to three selections.
+
+### Customer workflow
+- Customers can submit enquiries.
+- Providers can submit quotations.
+- Customers can accept or reject quotations.
+- Bookings are created correctly.
+- Project progress is visible.
+
+### Provider workflow
+- Providers can manage portfolios.
+- Providers can manage availability.
+- Providers can manage projects.
+- Providers can communicate with customers.
+
+### Financial workflow
+- Payment verification works.
+- Duplicate transactions are prevented.
+- Payment records are accurate.
+- Commission calculations are tested.
+- Refund and payout operations are authorised.
+
+### Administration
+- Administrators can manage the entire platform.
+- Permissions are enforced.
+- Audit logs record important administrative actions.
+
+### Quality
+- No critical runtime errors.
+- No broken navigation.
+- No dead controls.
+- No exposed secrets.
+- No critical unresolved security vulnerabilities.
+- Database migrations work.
+- Automated tests pass.
+- Production build succeeds.
+
+Document every test and its actual result.
+
+---
+
+# 24. PERFORMANCE AND SCALABILITY
+
+Optimise for a growing marketplace.
+
+Implement:
+
+- Database indexes.
+- Efficient database queries.
+- Pagination.
+- Lazy-loaded images.
+- Image optimisation.
+- Caching.
+- Background processing.
+- Query monitoring.
+- Error monitoring.
+- CDN support.
+- Rate limiting.
+
+Avoid loading the entire provider catalogue at once.
+
+Optimise service discovery for large datasets.
+
+Do not introduce unnecessary microservices at the beginning.
+
+Start with a well-structured modular monolith and introduce separate services only when justified by measurable requirements.
+
+---
+
+# 25. DEPLOYMENT AND DEVOPS
+
+Prepare the application for production deployment.
+
+Provide:
+
+- Docker configuration.
+- Docker Compose for local development.
+- Production environment configuration.
+- PostgreSQL setup.
+- Database migration commands.
+- Seed scripts.
+- Secure environment-variable examples.
+- CI/CD pipeline.
+- Automated tests in CI.
+- Production build process.
+- Deployment instructions.
+- Database backup procedures.
+- Monitoring configuration.
+- Rollback procedures.
+
+Support deployment on an appropriate production hosting provider.
+
+Ensure development, testing, staging and production environments are separated.
+
+Never commit real secrets, credentials, production databases or private user documents.
+
+---
+
+# 26. PROJECT DOCUMENTATION
+
+Create a comprehensive documentation directory.
+
+Include:
+
+1. README.md
+2. Software Requirements Specification.
+3. System Architecture Document.
+4. Database Design Document.
+5. ER Diagram.
+6. API Documentation.
+7. Installation Guide.
+8. Configuration Guide.
+9. User Guide.
+10. Administrator Guide.
+11. Provider Guide.
+12. Testing Report.
+13. Security Assessment.
+14. Deployment Guide.
+15. Backup and Recovery Guide.
+16. Maintenance Guide.
+17. Development Roadmap.
+18. Known Limitations.
+
+Include setup commands and practical examples.
+
+Documentation must match the actual implemented system.
+
+---
+
+# 27. DEVELOPMENT PHASES AND EXECUTION PLAN
+
+Execute the project in the following order.
+
+### PHASE 1 — Discovery and requirements
+
+- Analyse the project scope.
+- Define stakeholders.
+- Write the SRS.
+- Define use cases.
+- Define acceptance criteria.
+- Identify risks.
+
+Deliverable: Requirements and planning documents.
+
+### PHASE 2 — Architecture and design
+
+- Select and justify the technology stack.
+- Design application architecture.
+- Design database.
+- Define APIs.
+- Design user journeys.
+- Establish visual design system.
+- Produce diagrams.
+
+Deliverable: Approved system design.
+
+### PHASE 3 — Foundation
+
+- Initialise the repository.
+- Configure the development environment.
+- Configure database.
+- Implement authentication.
+- Implement roles and permissions.
+- Build shared UI components.
+- Configure automated testing.
+
+Deliverable: Functional application foundation.
+
+### PHASE 4 — Service catalogue
+
+- Categories.
+- Services.
+- Packages.
+- Images.
+- Requirements.
+- Administrative service management.
+
+Deliverable: Working service catalogue.
+
+### PHASE 5 — Provider management
+
+- Provider registration.
+- Individual and business profiles.
+- Verification.
+- Provider dashboard.
+- Portfolio.
+- Availability.
+- Provider service management.
+
+Deliverable: Complete provider management system.
+
+### PHASE 6 — Marketplace
+
+- Search.
+- Filters.
+- Sorting.
+- Provider discovery.
+- Comparison.
+- Favourites.
+
+Deliverable: Functional marketplace.
+
+### PHASE 7 — Customer and provider operations
+
+- Enquiries.
+- Quotations.
+- Bookings.
+- Project tracking.
+- Messaging.
+- Reviews.
+- Notifications.
+
+Deliverable: Complete service delivery workflow.
+
+### PHASE 8 — Finance
+
+- Payment gateway.
+- Deposits.
+- Milestones.
+- Commissions.
+- Invoices.
+- Refunds.
+- Provider payout records.
+
+Deliverable: Tested financial workflows.
+
+### PHASE 9 — Administration
+
+- Admin dashboard.
+- User management.
+- Verification.
+- Moderation.
+- Disputes.
+- Analytics.
+- Audit logs.
+
+Deliverable: Complete platform administration.
+
+### PHASE 10 — Quality assurance
+
+- Run automated tests.
+- Perform security tests.
+- Validate database migrations.
+- Test all user journeys.
+- Test responsive layouts.
+- Fix defects.
+- Verify acceptance criteria.
+
+Deliverable: QA and security reports.
+
+### PHASE 11 — Production deployment
+
+- Configure production.
+- Apply migrations.
+- Configure storage.
+- Configure domain and HTTPS.
+- Configure monitoring.
+- Configure backups.
+- Deploy.
+- Smoke-test the application.
+
+Deliverable: Production deployment.
+
+### PHASE 12 — Handover
+
+- Finalise documentation.
+- Provide deployment instructions.
+- Provide administrator credentials through a secure channel.
+- Explain system maintenance.
+- List remaining limitations.
+- Provide future development recommendations.
+
+Deliverable: Complete handover package.
+
+---
+
+# 28. DEVELOPMENT RULES — STRICT INSTRUCTIONS
+
+1. Do not build only a frontend mockup.
+2. Do not use static arrays as a replacement for the database.
+3. Do not fabricate providers, ratings, reviews, testimonials or transactions.
+4. Do not leave buttons non-functional.
+5. Do not implement fake payment confirmation.
+6. Do not expose administrative functions to ordinary users.
+7. Do not allow providers to access another provider's private information.
+8. Do not store passwords in plaintext.
+9. Do not commit API secrets.
+10. Do not skip database migrations.
+11. Do not claim tests have passed without running them.
+12. Do not silently ignore implementation errors.
+13. Do not overwrite existing work without inspecting it.
+14. Do not introduce unnecessary dependencies.
+15. Do not use microservices without architectural justification.
+16. Do not consider a feature complete until its backend, frontend, validation, authorization and tests are implemented.
+17. Maintain a development progress log.
+18. Maintain a list of outstanding defects.
+19. Commit working milestones to version control.
+20. Update documentation whenever implementation changes.
+
+When an external service requires credentials, implement its integration boundary, provide configuration instructions and clearly identify the functionality awaiting credentials.
+
+When a feature cannot be completed because of a missing external dependency, explain the limitation rather than pretending it works.
+
+---
+
+# 29. FINAL PROJECT DELIVERABLES
+
+At completion, provide:
+
+- Complete source code.
+- Frontend application.
+- Backend application.
+- Database schema.
+- Database migrations.
+- Seed scripts.
+- API documentation.
+- Administrator dashboard.
+- Customer dashboard.
+- Provider dashboard.
+- Responsive public website.
+- Marketplace functionality.
+- Payment integration.
+- Automated test suite.
+- Test reports.
+- Security assessment.
+- Deployment configuration.
+- Docker configuration.
+- Environment-variable template.
+- Complete project documentation.
+
+The application must be installable, configurable, testable, maintainable and deployable.
+
+---
+
+# 30. FINAL ACCEPTANCE OBJECTIVE
+
+The finished Digital Pen Tech platform must function as a professional technology company website and a complete multi-vendor digital services marketplace.
+
+A customer must be able to discover a service, compare providers, request a quotation, select a provider, make an authorised payment, track project delivery and submit a verified review.
+
+An independent provider must be able to register, establish a professional presence, publish services, receive enquiries, submit quotations, deliver projects and manage earnings.
+
+Digital Pen Tech must be able to manage its own direct services while maintaining full administrative control of the wider marketplace.
+
+The visual identity must consistently follow the supplied Digital Pen promotional images:
+
+**DEEP NAVY + ELECTRIC CYAN + PROFESSIONAL BLUE + WHITE.**
+
+The final product must communicate:
+
+**DIGITAL PEN TECH — ENGINEERING THE FUTURE.**
+
+Do not stop after producing plans or designs. Execute the engineering lifecycle through implementation, testing, documentation and deployment, subject to the availability of required credentials, infrastructure and approvals.
+
+At each phase, report:
+- Work completed.
+- Files created or modified.
+- Requirements implemented.
+- Tests executed and actual results.
+- Defects identified.
+- Outstanding work.
+- Next development milestone.
+
+The final objective is a real, secure, maintainable and commercially usable Digital Pen Tech digital services marketplace.

@@ -1,0 +1,523 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private user account profile and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["customer", "provider_individual", "provider_business", "admin"] },
+        "phone": { "type": "string", "maxLength": 30 },
+        "location": { "type": "string", "maxLength": 100 },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "ServiceCategory": {
+      "title": "ServiceCategory",
+      "description": "Official and marketplace service categories.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "slug": { "type": "string", "pattern": "^[a-z0-9\\-]+$", "maxLength": 120 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "capabilities": { "type": "array", "maxLength": 10 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "description", "isActive", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "ServiceProvider": {
+      "title": "ServiceProvider",
+      "description": "Public directory profile for individual freelancers, registered businesses, and Digital Pen Tech flagship.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "accountType": { "type": "string", "enum": ["individual", "business", "official"] },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 5, "maxLength": 180 },
+        "bio": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "websiteUrl": { "type": "string", "maxLength": 300 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "primaryCategoryId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "skills": { "type": "array", "maxLength": 15 },
+        "experienceYears": { "type": "number" },
+        "hourlyRateNgn": { "type": "number" },
+        "startingPriceNgn": { "type": "number" },
+        "availabilityStatus": { "type": "string", "enum": ["available", "limited", "booked"] },
+        "isVerified": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isFlagship": { "type": "boolean" },
+        "avgRating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "completedProjectsCount": { "type": "number" },
+        "businessRegRef": { "type": "string", "maxLength": 100 },
+        "teamSize": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "accountType", "displayName", "tagline", "bio", "location", "primaryCategoryId", "availabilityStatus", "isVerified", "isFeatured", "isFlagship", "avgRating", "reviewCount", "completedProjectsCount", "createdAt", "updatedAt"]
+    },
+    "ProviderVerification": {
+      "title": "ProviderVerification",
+      "description": "Private verification submission and compliance review record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "legalName": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "registrationType": { "type": "string", "enum": ["individual_nin", "cac_business_name", "cac_limited"] },
+        "registrationNumber": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "portfolioProofUrl": { "type": "string", "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "providerId", "providerUid", "legalName", "registrationType", "registrationNumber", "status", "createdAt", "updatedAt"]
+    },
+    "ProviderAvailability": {
+      "title": "ProviderAvailability",
+      "description": "Provider availability windows and blocked dates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["available", "blocked", "booked"] },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "providerId", "providerUid", "date", "status", "createdAt", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Marketplace service listing with pricing model and up to 3 packages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "categoryId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "slug": { "type": "string", "pattern": "^[a-z0-9\\-]+$", "maxLength": 160 },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 300 },
+        "detailedDescription": { "type": "string", "minLength": 20, "maxLength": 4000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "pricingModel": { "type": "string", "enum": ["fixed", "starting_from", "hourly", "custom_quotation", "package"] },
+        "minPriceNgn": { "type": "number" },
+        "maxPriceNgn": { "type": "number" },
+        "deliveryDays": { "type": "number" },
+        "revisionPolicy": { "type": "string", "maxLength": 300 },
+        "features": { "type": "array", "maxLength": 12 },
+        "deliverables": { "type": "array", "maxLength": 12 },
+        "requirements": { "type": "array", "maxLength": 10 },
+        "packages": { "type": "array", "maxLength": 3 },
+        "status": { "type": "string", "enum": ["active", "paused", "archived"] },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "isFeatured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "providerId", "providerUid", "providerName", "categoryId", "title", "slug", "shortDescription", "detailedDescription", "pricingModel", "minPriceNgn", "deliveryDays", "status", "approvalStatus", "isFeatured", "createdAt", "updatedAt"]
+    },
+    "ProviderPortfolio": {
+      "title": "ProviderPortfolio",
+      "description": "Public portfolio case study published by a provider.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "clientType": { "type": "string", "maxLength": 120 },
+        "categoryId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "technologies": { "type": "array", "maxLength": 12 },
+        "previewImages": { "type": "array", "maxLength": 4 },
+        "projectUrl": { "type": "string", "maxLength": 300 },
+        "completionDate": { "type": "string", "maxLength": 30 },
+        "achievements": { "type": "string", "maxLength": 1000 },
+        "isFeatured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "providerId", "providerUid", "title", "description", "categoryId", "isFeatured", "createdAt", "updatedAt"]
+    },
+    "FavoriteProvider": {
+      "title": "FavoriteProvider",
+      "description": "Customer saved favourite provider.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 260 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerUid", "providerId", "createdAt"]
+    },
+    "ServiceEnquiry": {
+      "title": "ServiceEnquiry",
+      "description": "Customer project enquiry requesting a quotation from a provider.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "serviceId": { "type": "string", "maxLength": 128 },
+        "categoryId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "budgetMinNgn": { "type": "number" },
+        "budgetMaxNgn": { "type": "number" },
+        "desiredCompletionDate": { "type": "string", "maxLength": 20 },
+        "technicalRequirements": { "type": "string", "maxLength": 2000 },
+        "preferredContact": { "type": "string", "enum": ["platform_message", "email", "whatsapp"] },
+        "status": { "type": "string", "enum": ["enquiry_submitted", "quotation_pending", "quotation_submitted", "negotiation", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerUid", "customerName", "providerId", "providerUid", "providerName", "categoryId", "title", "description", "budgetMinNgn", "budgetMaxNgn", "preferredContact", "status", "createdAt", "updatedAt"]
+    },
+    "ServiceQuotation": {
+      "title": "ServiceQuotation",
+      "description": "Itemised quotation submitted by a provider in response to an enquiry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "reference": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "enquiryId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "scope": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "deliverables": { "type": "array", "maxLength": 15 },
+        "lineItems": { "type": "array", "maxLength": 15 },
+        "totalAmountNgn": { "type": "number" },
+        "deliveryDays": { "type": "number" },
+        "revisionTerms": { "type": "string", "maxLength": 500 },
+        "validUntil": { "type": "string", "maxLength": 20 },
+        "terms": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["quotation_submitted", "changes_requested", "accepted", "rejected"] },
+        "customerNote": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reference", "enquiryId", "customerUid", "providerId", "providerUid", "providerName", "scope", "totalAmountNgn", "deliveryDays", "status", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Booking and active project lifecycle record with milestones.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "serviceId": { "type": "string", "maxLength": 128 },
+        "quotationId": { "type": "string", "maxLength": 128 },
+        "scheduledStartDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "targetDeliveryDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "totalAmountNgn": { "type": "number" },
+        "paidAmountNgn": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "deposit_paid", "paid_in_full", "refunded"] },
+        "status": { "type": "string", "enum": ["awaiting_payment", "confirmed", "in_progress", "submitted_for_review", "revision_requested", "completed", "cancelled", "disputed", "refunded"] },
+        "progressPercent": { "type": "number" },
+        "milestones": { "type": "array", "maxLength": 10 },
+        "deliverableNotes": { "type": "string", "maxLength": 2000 },
+        "deliverableUrl": { "type": "string", "maxLength": 400 },
+        "customerFeedback": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "customerUid", "customerName", "providerId", "providerUid", "providerName", "scheduledStartDate", "targetDeliveryDate", "totalAmountNgn", "paidAmountNgn", "paymentStatus", "status", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Secure participant-restricted conversation thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "lastMessageText": { "type": "string", "maxLength": 500 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerUid", "customerName", "providerId", "providerUid", "providerName", "subject", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Message inside a participant-restricted conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "attachmentUrl": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderUid", "senderName", "body", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified review submitted by a customer after project completion.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "projectId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "serviceId": { "type": "string", "maxLength": 128 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "overallRating": { "type": "number" },
+        "qualityRating": { "type": "number" },
+        "communicationRating": { "type": "number" },
+        "deliveryRating": { "type": "number" },
+        "professionalismRating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "moderationStatus": { "type": "string", "enum": ["published", "flagged", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "providerId", "customerUid", "customerName", "overallRating", "qualityRating", "communicationRating", "deliveryRating", "professionalismRating", "comment", "moderationStatus", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Financial transaction, commission calculation, and invoice record in NGN.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "minLength": 4, "maxLength": 50 },
+        "reference": { "type": "string", "minLength": 4, "maxLength": 100 },
+        "projectId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "paymentType": { "type": "string", "enum": ["deposit", "milestone", "balance", "full"] },
+        "gateway": { "type": "string", "enum": ["paystack", "bank_transfer_verified"] },
+        "grossAmountNgn": { "type": "number" },
+        "commissionPercent": { "type": "number" },
+        "commissionNgn": { "type": "number" },
+        "providerNetNgn": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "verified", "refunded", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "invoiceNumber", "reference", "projectId", "customerUid", "providerId", "providerUid", "paymentType", "gateway", "grossAmountNgn", "commissionPercent", "commissionNgn", "providerNetNgn", "status", "createdAt", "updatedAt"]
+    },
+    "Payout": {
+      "title": "Payout",
+      "description": "Provider payout request record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "providerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "amountNgn": { "type": "number" },
+        "bankName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "accountName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "accountNumberLast4": { "type": "string", "minLength": 4, "maxLength": 4 },
+        "status": { "type": "string", "enum": ["requested", "processing", "paid", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "providerId", "providerUid", "amountNgn", "bankName", "accountName", "accountNumberLast4", "status", "createdAt", "updatedAt"]
+    },
+    "Dispute": {
+      "title": "Dispute",
+      "description": "Project dispute or review moderation report.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "customerUid": { "type": "string", "maxLength": 128 },
+        "providerUid": { "type": "string", "maxLength": 128 },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "details": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "under_review", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterUid", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification for enquiries, quotations, bookings, messages, and platform announcements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "eventType": { "type": "string", "maxLength": 60 },
+        "linkTarget": { "type": "string", "maxLength": 160 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "title", "body", "eventType", "isRead", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "PlatformSetting": {
+      "title": "PlatformSetting",
+      "description": "Global platform configuration and administrative announcements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "commissionPercent": { "type": "number" },
+        "announcementBanner": { "type": "string", "maxLength": 400 },
+        "marketplaceOpen": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "commissionPercent", "marketplaceOpen", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Public contact enquiry submitted to Digital Pen Tech.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "subject", "message", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user profile and role record isolated per user or admin."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ServiceCategory" },
+      "description": "Public service categories managed by administrators."
+    },
+    "/providers/{providerId}": {
+      "schema": { "$ref": "#/entities/ServiceProvider" },
+      "description": "Public provider profiles including Digital Pen Tech flagship and marketplace vendors."
+    },
+    "/providerVerifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/ProviderVerification" },
+      "description": "Private verification records accessible only to owner and admins."
+    },
+    "/providerAvailability/{slotId}": {
+      "schema": { "$ref": "#/entities/ProviderAvailability" },
+      "description": "Provider availability calendar slots."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Service listings with packages and approval workflow."
+    },
+    "/portfolios/{portfolioId}": {
+      "schema": { "$ref": "#/entities/ProviderPortfolio" },
+      "description": "Provider portfolio case studies."
+    },
+    "/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/FavoriteProvider" },
+      "description": "Customer saved favourite providers."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/ServiceEnquiry" },
+      "description": "Customer project enquiries to providers."
+    },
+    "/quotations/{quotationId}": {
+      "schema": { "$ref": "#/entities/ServiceQuotation" },
+      "description": "Provider quotations linked to enquiries."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Active bookings and milestone-tracked projects."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Participant-restricted conversation metadata."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Individual messages under a conversation."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified reviews tied 1:1 to completed projects."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Financial transaction and invoice records."
+    },
+    "/payouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/Payout" },
+      "description": "Provider payout requests."
+    },
+    "/disputes/{disputeId}": {
+      "schema": { "$ref": "#/entities/Dispute" },
+      "description": "Project disputes and moderation reports."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSetting" },
+      "description": "Global platform configuration."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Public contact enquiries sent to Digital Pen Tech."
+    }
+  }
+}

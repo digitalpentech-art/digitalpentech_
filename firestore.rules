@@ -1,0 +1,1028 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Primitives & Validation Helpers
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isAdminEmail() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'muhammadibrahimvws@gmail.com' ||
+        request.auth.token.email == 'digitalpentech@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isAdminEmail() || (isEmailVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list && listVal.size() <= maxItems && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'accountStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'role', 'phone', 'location', 'accountStatus', 'createdAt', 'updatedAt'])
+        && isNonEmptyString(data.uid, 1, 128)
+        && isNonEmptyString(data.email, 3, 254)
+        && isNonEmptyString(data.displayName, 2, 100)
+        && isOptionalString(data, 'photoURL', 500)
+        && isOptionalString(data, 'phone', 30)
+        && isOptionalString(data, 'location', 100)
+        && data.role in ['customer', 'provider_individual', 'provider_business', 'admin']
+        && data.accountStatus in ['active', 'suspended']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'slug', 'description', 'isActive', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'slug', 'description', 'capabilities', 'imageUrl', 'sortOrder', 'isActive', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.name, 2, 100)
+        && isNonEmptyString(data.slug, 2, 120)
+        && isNonEmptyString(data.description, 10, 600)
+        && isOptionalString(data, 'imageUrl', 500)
+        && (!('capabilities' in data) || isValidStringList(data.capabilities, 10))
+        && data.sortOrder is number
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProvider(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'accountType', 'displayName', 'tagline', 'bio', 'location', 'primaryCategoryId', 'availabilityStatus', 'isVerified', 'isFeatured', 'isFlagship', 'avgRating', 'reviewCount', 'completedProjectsCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'accountType', 'displayName', 'tagline', 'bio', 'logoUrl', 'websiteUrl', 'location', 'primaryCategoryId', 'skills', 'experienceYears', 'hourlyRateNgn', 'startingPriceNgn', 'availabilityStatus', 'isVerified', 'isFeatured', 'isFlagship', 'avgRating', 'reviewCount', 'completedProjectsCount', 'businessRegRef', 'teamSize', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.ownerUid, 1, 128)
+        && data.accountType in ['individual', 'business', 'official']
+        && isNonEmptyString(data.displayName, 2, 120)
+        && isNonEmptyString(data.tagline, 5, 180)
+        && isNonEmptyString(data.bio, 10, 2000)
+        && isOptionalString(data, 'logoUrl', 500)
+        && isOptionalString(data, 'websiteUrl', 300)
+        && isNonEmptyString(data.location, 2, 100)
+        && isValidId(data.primaryCategoryId)
+        && (!('skills' in data) || isValidStringList(data.skills, 15))
+        && (!('experienceYears' in data) || (data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 80))
+        && (!('hourlyRateNgn' in data) || (data.hourlyRateNgn is number && data.hourlyRateNgn >= 0))
+        && (!('startingPriceNgn' in data) || (data.startingPriceNgn is number && data.startingPriceNgn >= 0))
+        && data.availabilityStatus in ['available', 'limited', 'booked']
+        && data.isVerified is bool
+        && data.isFeatured is bool
+        && data.isFlagship is bool
+        && data.avgRating is number && data.avgRating >= 0 && data.avgRating <= 5
+        && data.reviewCount is number && data.reviewCount >= 0
+        && data.completedProjectsCount is number && data.completedProjectsCount >= 0
+        && isOptionalString(data, 'businessRegRef', 100)
+        && (!('teamSize' in data) || (data.teamSize is number && data.teamSize >= 1 && data.teamSize <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVerification(data) {
+      return data.keys().hasAll(['id', 'providerId', 'providerUid', 'legalName', 'registrationType', 'registrationNumber', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'providerId', 'providerUid', 'legalName', 'registrationType', 'registrationNumber', 'portfolioProofUrl', 'notes', 'status', 'adminNote', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && isNonEmptyString(data.legalName, 2, 150)
+        && data.registrationType in ['individual_nin', 'cac_business_name', 'cac_limited']
+        && isNonEmptyString(data.registrationNumber, 4, 60)
+        && isOptionalString(data, 'portfolioProofUrl', 400)
+        && isOptionalString(data, 'notes', 1000)
+        && data.status in ['pending', 'approved', 'rejected']
+        && isOptionalString(data, 'adminNote', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAvailability(data) {
+      return data.keys().hasAll(['id', 'providerId', 'providerUid', 'date', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'providerId', 'providerUid', 'date', 'status', 'note', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.status in ['available', 'blocked', 'booked']
+        && isOptionalString(data, 'note', 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['id', 'providerId', 'providerUid', 'providerName', 'categoryId', 'title', 'slug', 'shortDescription', 'detailedDescription', 'pricingModel', 'minPriceNgn', 'deliveryDays', 'status', 'approvalStatus', 'isFeatured', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'providerId', 'providerUid', 'providerName', 'categoryId', 'title', 'slug', 'shortDescription', 'detailedDescription', 'imageUrl', 'pricingModel', 'minPriceNgn', 'maxPriceNgn', 'deliveryDays', 'revisionPolicy', 'features', 'deliverables', 'requirements', 'packages', 'status', 'approvalStatus', 'isFeatured', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && isNonEmptyString(data.providerName, 2, 120)
+        && isValidId(data.categoryId)
+        && isNonEmptyString(data.title, 4, 140)
+        && isNonEmptyString(data.slug, 3, 160)
+        && isNonEmptyString(data.shortDescription, 10, 300)
+        && isNonEmptyString(data.detailedDescription, 20, 4000)
+        && isOptionalString(data, 'imageUrl', 500)
+        && data.pricingModel in ['fixed', 'starting_from', 'hourly', 'custom_quotation', 'package']
+        && data.minPriceNgn is number && data.minPriceNgn >= 0
+        && (!('maxPriceNgn' in data) || (data.maxPriceNgn is number && data.maxPriceNgn >= 0))
+        && data.deliveryDays is number && data.deliveryDays >= 1 && data.deliveryDays <= 365
+        && isOptionalString(data, 'revisionPolicy', 300)
+        && (!('features' in data) || isValidStringList(data.features, 12))
+        && (!('deliverables' in data) || isValidStringList(data.deliverables, 12))
+        && (!('requirements' in data) || isValidStringList(data.requirements, 10))
+        && (!('packages' in data) || (data.packages is list && data.packages.size() <= 3 && (data.packages.size() == 0 || data.packages[0] is map)))
+        && data.status in ['active', 'paused', 'archived']
+        && data.approvalStatus in ['pending', 'approved', 'rejected']
+        && data.isFeatured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolio(data) {
+      return data.keys().hasAll(['id', 'providerId', 'providerUid', 'title', 'description', 'categoryId', 'isFeatured', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'providerId', 'providerUid', 'title', 'description', 'clientType', 'categoryId', 'technologies', 'previewImages', 'projectUrl', 'completionDate', 'achievements', 'isFeatured', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && isNonEmptyString(data.title, 3, 140)
+        && isNonEmptyString(data.description, 10, 2000)
+        && isOptionalString(data, 'clientType', 120)
+        && isValidId(data.categoryId)
+        && (!('technologies' in data) || isValidStringList(data.technologies, 12))
+        && (!('previewImages' in data) || isValidStringList(data.previewImages, 4))
+        && isOptionalString(data, 'projectUrl', 300)
+        && isOptionalString(data, 'completionDate', 30)
+        && isOptionalString(data, 'achievements', 1000)
+        && data.isFeatured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFavorite(data) {
+      return data.keys().hasAll(['id', 'customerUid', 'providerId', 'createdAt'])
+        && data.keys().hasOnly(['id', 'customerUid', 'providerId', 'createdAt'])
+        && isNonEmptyString(data.id, 3, 260)
+        && isNonEmptyString(data.customerUid, 1, 128)
+        && isValidId(data.providerId)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll(['id', 'customerUid', 'customerName', 'providerId', 'providerUid', 'providerName', 'categoryId', 'title', 'description', 'budgetMinNgn', 'budgetMaxNgn', 'preferredContact', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'customerUid', 'customerName', 'providerId', 'providerUid', 'providerName', 'serviceId', 'categoryId', 'title', 'description', 'budgetMinNgn', 'budgetMaxNgn', 'desiredCompletionDate', 'technicalRequirements', 'preferredContact', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.customerUid, 1, 128)
+        && isNonEmptyString(data.customerName, 2, 120)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && isNonEmptyString(data.providerName, 2, 120)
+        && isOptionalString(data, 'serviceId', 128)
+        && isValidId(data.categoryId)
+        && isNonEmptyString(data.title, 4, 160)
+        && isNonEmptyString(data.description, 10, 3000)
+        && data.budgetMinNgn is number && data.budgetMinNgn >= 0
+        && data.budgetMaxNgn is number && data.budgetMaxNgn >= data.budgetMinNgn
+        && isOptionalString(data, 'desiredCompletionDate', 20)
+        && isOptionalString(data, 'technicalRequirements', 2000)
+        && data.preferredContact in ['platform_message', 'email', 'whatsapp']
+        && data.status in ['enquiry_submitted', 'quotation_pending', 'quotation_submitted', 'negotiation', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuotation(data) {
+      return data.keys().hasAll(['id', 'reference', 'enquiryId', 'customerUid', 'providerId', 'providerUid', 'providerName', 'scope', 'totalAmountNgn', 'deliveryDays', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'reference', 'enquiryId', 'customerUid', 'providerId', 'providerUid', 'providerName', 'scope', 'deliverables', 'lineItems', 'totalAmountNgn', 'deliveryDays', 'revisionTerms', 'validUntil', 'terms', 'status', 'customerNote', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.reference, 4, 40)
+        && isValidId(data.enquiryId)
+        && isNonEmptyString(data.customerUid, 1, 128)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && isNonEmptyString(data.providerName, 2, 120)
+        && isNonEmptyString(data.scope, 10, 3000)
+        && (!('deliverables' in data) || isValidStringList(data.deliverables, 15))
+        && (!('lineItems' in data) || (data.lineItems is list && data.lineItems.size() <= 15 && (data.lineItems.size() == 0 || data.lineItems[0] is map)))
+        && data.totalAmountNgn is number && data.totalAmountNgn >= 0
+        && data.deliveryDays is number && data.deliveryDays >= 1 && data.deliveryDays <= 365
+        && isOptionalString(data, 'revisionTerms', 500)
+        && isOptionalString(data, 'validUntil', 20)
+        && isOptionalString(data, 'terms', 1500)
+        && data.status in ['quotation_submitted', 'changes_requested', 'accepted', 'rejected']
+        && isOptionalString(data, 'customerNote', 800)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['id', 'title', 'customerUid', 'customerName', 'providerId', 'providerUid', 'providerName', 'scheduledStartDate', 'targetDeliveryDate', 'totalAmountNgn', 'paidAmountNgn', 'paymentStatus', 'status', 'progressPercent', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'customerUid', 'customerName', 'providerId', 'providerUid', 'providerName', 'serviceId', 'quotationId', 'scheduledStartDate', 'targetDeliveryDate', 'totalAmountNgn', 'paidAmountNgn', 'paymentStatus', 'status', 'progressPercent', 'milestones', 'deliverableNotes', 'deliverableUrl', 'customerFeedback', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.title, 3, 160)
+        && isNonEmptyString(data.customerUid, 1, 128)
+        && isNonEmptyString(data.customerName, 2, 120)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && isNonEmptyString(data.providerName, 2, 120)
+        && isOptionalString(data, 'serviceId', 128)
+        && isOptionalString(data, 'quotationId', 128)
+        && data.scheduledStartDate is string && data.scheduledStartDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.targetDeliveryDate is string && data.targetDeliveryDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.totalAmountNgn is number && data.totalAmountNgn >= 0
+        && data.paidAmountNgn is number && data.paidAmountNgn >= 0
+        && data.paymentStatus in ['unpaid', 'deposit_paid', 'paid_in_full', 'refunded']
+        && data.status in ['awaiting_payment', 'confirmed', 'in_progress', 'submitted_for_review', 'revision_requested', 'completed', 'cancelled', 'disputed', 'refunded']
+        && data.progressPercent is number && data.progressPercent >= 0 && data.progressPercent <= 100
+        && (!('milestones' in data) || (data.milestones is list && data.milestones.size() <= 10 && (data.milestones.size() == 0 || data.milestones[0] is map)))
+        && isOptionalString(data, 'deliverableNotes', 2000)
+        && isOptionalString(data, 'deliverableUrl', 400)
+        && isOptionalString(data, 'customerFeedback', 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['id', 'customerUid', 'customerName', 'providerId', 'providerUid', 'providerName', 'subject', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'customerUid', 'customerName', 'providerId', 'providerUid', 'providerName', 'projectId', 'subject', 'lastMessageText', 'lastMessageAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.customerUid, 1, 128)
+        && isNonEmptyString(data.customerName, 2, 120)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && isNonEmptyString(data.providerName, 2, 120)
+        && isOptionalString(data, 'projectId', 128)
+        && isNonEmptyString(data.subject, 2, 160)
+        && isOptionalString(data, 'lastMessageText', 500)
+        && (!('lastMessageAt' in data) || data.lastMessageAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['id', 'senderUid', 'senderName', 'body', 'createdAt'])
+        && data.keys().hasOnly(['id', 'senderUid', 'senderName', 'body', 'attachmentUrl', 'createdAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.senderUid, 1, 128)
+        && isNonEmptyString(data.senderName, 1, 120)
+        && isNonEmptyString(data.body, 1, 2500)
+        && isOptionalString(data, 'attachmentUrl', 400)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['id', 'projectId', 'providerId', 'customerUid', 'customerName', 'overallRating', 'qualityRating', 'communicationRating', 'deliveryRating', 'professionalismRating', 'comment', 'moderationStatus', 'createdAt'])
+        && data.keys().hasOnly(['id', 'projectId', 'providerId', 'serviceId', 'customerUid', 'customerName', 'overallRating', 'qualityRating', 'communicationRating', 'deliveryRating', 'professionalismRating', 'comment', 'moderationStatus', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.projectId)
+        && isValidId(data.providerId)
+        && isOptionalString(data, 'serviceId', 128)
+        && isNonEmptyString(data.customerUid, 1, 128)
+        && isNonEmptyString(data.customerName, 2, 120)
+        && data.overallRating is number && data.overallRating >= 1 && data.overallRating <= 5
+        && data.qualityRating is number && data.qualityRating >= 1 && data.qualityRating <= 5
+        && data.communicationRating is number && data.communicationRating >= 1 && data.communicationRating <= 5
+        && data.deliveryRating is number && data.deliveryRating >= 1 && data.deliveryRating <= 5
+        && data.professionalismRating is number && data.professionalismRating >= 1 && data.professionalismRating <= 5
+        && isNonEmptyString(data.comment, 5, 1500)
+        && data.moderationStatus in ['published', 'flagged', 'removed']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['id', 'invoiceNumber', 'reference', 'projectId', 'customerUid', 'providerId', 'providerUid', 'paymentType', 'gateway', 'grossAmountNgn', 'commissionPercent', 'commissionNgn', 'providerNetNgn', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'invoiceNumber', 'reference', 'projectId', 'customerUid', 'providerId', 'providerUid', 'paymentType', 'gateway', 'grossAmountNgn', 'commissionPercent', 'commissionNgn', 'providerNetNgn', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.invoiceNumber, 4, 50)
+        && isNonEmptyString(data.reference, 4, 100)
+        && isValidId(data.projectId)
+        && isNonEmptyString(data.customerUid, 1, 128)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && data.paymentType in ['deposit', 'milestone', 'balance', 'full']
+        && data.gateway in ['paystack', 'bank_transfer_verified']
+        && data.grossAmountNgn is number && data.grossAmountNgn > 0
+        && data.commissionPercent is number && data.commissionPercent >= 0 && data.commissionPercent <= 50
+        && data.commissionNgn is number && data.commissionNgn >= 0
+        && data.providerNetNgn is number && data.providerNetNgn >= 0
+        && data.status in ['pending', 'verified', 'refunded', 'failed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPayout(data) {
+      return data.keys().hasAll(['id', 'providerId', 'providerUid', 'amountNgn', 'bankName', 'accountName', 'accountNumberLast4', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'providerId', 'providerUid', 'amountNgn', 'bankName', 'accountName', 'accountNumberLast4', 'status', 'adminNote', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.providerId)
+        && isNonEmptyString(data.providerUid, 1, 128)
+        && data.amountNgn is number && data.amountNgn > 0
+        && isNonEmptyString(data.bankName, 2, 100)
+        && isNonEmptyString(data.accountName, 2, 120)
+        && data.accountNumberLast4 is string && data.accountNumberLast4.size() == 4
+        && data.status in ['requested', 'processing', 'paid', 'rejected']
+        && isOptionalString(data, 'adminNote', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDispute(data) {
+      return data.keys().hasAll(['id', 'reporterUid', 'reason', 'details', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'projectId', 'customerUid', 'providerUid', 'reporterUid', 'reason', 'details', 'status', 'resolutionNote', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isOptionalString(data, 'projectId', 128)
+        && isOptionalString(data, 'customerUid', 128)
+        && isOptionalString(data, 'providerUid', 128)
+        && isNonEmptyString(data.reporterUid, 1, 128)
+        && isNonEmptyString(data.reason, 5, 200)
+        && isNonEmptyString(data.details, 10, 2000)
+        && data.status in ['open', 'under_review', 'resolved', 'dismissed']
+        && isOptionalString(data, 'resolutionNote', 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'recipientUid', 'title', 'body', 'eventType', 'isRead', 'createdAt'])
+        && data.keys().hasOnly(['id', 'recipientUid', 'title', 'body', 'eventType', 'linkTarget', 'isRead', 'createdAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.recipientUid, 1, 128)
+        && isNonEmptyString(data.title, 2, 140)
+        && isNonEmptyString(data.body, 2, 500)
+        && isNonEmptyString(data.eventType, 2, 60)
+        && isOptionalString(data, 'linkTarget', 160)
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['id', 'actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.actorUid, 1, 128)
+        && isNonEmptyString(data.actorEmail, 3, 254)
+        && isNonEmptyString(data.action, 2, 120)
+        && isNonEmptyString(data.targetType, 2, 80)
+        && isNonEmptyString(data.targetId, 1, 128)
+        && isNonEmptyString(data.summary, 2, 500)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPlatformSetting(data) {
+      return data.keys().hasAll(['id', 'commissionPercent', 'marketplaceOpen', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'commissionPercent', 'announcementBanner', 'marketplaceOpen', 'updatedAt'])
+        && isValidId(data.id)
+        && data.commissionPercent is number && data.commissionPercent >= 0 && data.commissionPercent <= 50
+        && isOptionalString(data, 'announcementBanner', 400)
+        && data.marketplaceOpen is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && isValidId(data.id)
+        && isNonEmptyString(data.name, 2, 120)
+        && isNonEmptyString(data.email, 5, 254)
+        && isNonEmptyString(data.subject, 3, 160)
+        && isNonEmptyString(data.message, 10, 2000)
+        && data.status == 'new'
+        && data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdminEmail());
+      allow list: if isAdminEmail();
+      allow create, update, delete: if isAdminEmail();
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdminEmail();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isEmailVerified()
+        && isValidUser(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().accountStatus == 'active'
+        && (incoming().role in ['customer', 'provider_individual', 'provider_business'] || (isAdminEmail() && incoming().role == 'admin'));
+      allow update: if isValidId(userId)
+        && isEmailVerified()
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().accountStatus == existing().accountStatus
+            && incoming().role in ['customer', 'provider_individual', 'provider_business']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'role', 'phone', 'location', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId)
+        && isAdmin()
+        && isValidCategory(incoming())
+        && incoming().id == categoryId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId)
+        && isAdmin()
+        && isValidCategory(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    match /providers/{providerId} {
+      allow get: if isValidId(providerId);
+      allow list: if true;
+      allow create: if isValidId(providerId)
+        && isEmailVerified()
+        && isValidProvider(incoming())
+        && incoming().id == providerId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            providerId == request.auth.uid
+            && incoming().ownerUid == request.auth.uid
+            && incoming().accountType in ['individual', 'business']
+            && incoming().isVerified == false
+            && incoming().isFeatured == false
+            && incoming().isFlagship == false
+            && incoming().avgRating == 0
+            && incoming().reviewCount == 0
+            && incoming().completedProjectsCount == 0
+          )
+        );
+      allow update: if isValidId(providerId)
+        && isEmailVerified()
+        && isValidProvider(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid
+            && incoming().isVerified == existing().isVerified
+            && incoming().isFeatured == existing().isFeatured
+            && incoming().isFlagship == existing().isFlagship
+            && incoming().avgRating == existing().avgRating
+            && incoming().reviewCount == existing().reviewCount
+            && incoming().completedProjectsCount == existing().completedProjectsCount
+            && incoming().diff(existing()).affectedKeys().hasOnly(['accountType', 'displayName', 'tagline', 'bio', 'logoUrl', 'websiteUrl', 'location', 'primaryCategoryId', 'skills', 'experienceYears', 'hourlyRateNgn', 'startingPriceNgn', 'availabilityStatus', 'businessRegRef', 'teamSize', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(providerId) && isAdmin();
+    }
+
+    match /providerVerifications/{verificationId} {
+      allow get: if isValidId(verificationId) && (isAdmin() || (isSignedIn() && existing().providerUid == request.auth.uid));
+      allow list: if isAdminEmail() || (isSignedIn() && resource.data.providerUid == request.auth.uid);
+      allow create: if isValidId(verificationId)
+        && isEmailVerified()
+        && isValidVerification(incoming())
+        && incoming().id == verificationId
+        && incoming().providerUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/providers/$(incoming().providerId))
+        && get(/databases/$(database)/documents/providers/$(incoming().providerId)).data.ownerUid == request.auth.uid;
+      allow update: if isValidId(verificationId)
+        && isAdmin()
+        && isValidVerification(incoming())
+        && incoming().id == existing().id
+        && incoming().providerId == existing().providerId
+        && incoming().providerUid == existing().providerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(verificationId) && isAdmin();
+    }
+
+    match /providerAvailability/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if true;
+      allow create: if isValidId(slotId)
+        && isEmailVerified()
+        && isValidAvailability(incoming())
+        && incoming().id == slotId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            incoming().providerUid == request.auth.uid
+            && exists(/databases/$(database)/documents/providers/$(incoming().providerId))
+            && get(/databases/$(database)/documents/providers/$(incoming().providerId)).data.ownerUid == request.auth.uid
+          )
+        );
+      allow update: if isValidId(slotId)
+        && isEmailVerified()
+        && isValidAvailability(incoming())
+        && incoming().id == existing().id
+        && incoming().providerId == existing().providerId
+        && incoming().providerUid == existing().providerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || existing().providerUid == request.auth.uid);
+      allow delete: if isValidId(slotId) && isEmailVerified() && (isAdmin() || existing().providerUid == request.auth.uid);
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (
+        (existing().approvalStatus == 'approved' && existing().status == 'active') ||
+        isAdmin() ||
+        (isSignedIn() && existing().providerUid == request.auth.uid)
+      );
+      allow list: if (resource.data.approvalStatus == 'approved' && resource.data.status == 'active')
+        || isAdminEmail()
+        || (isSignedIn() && resource.data.providerUid == request.auth.uid);
+      allow create: if isValidId(serviceId)
+        && isEmailVerified()
+        && isValidService(incoming())
+        && incoming().id == serviceId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/providers/$(incoming().providerId))
+        && (
+          isAdmin() ||
+          (
+            incoming().providerUid == request.auth.uid
+            && incoming().approvalStatus == 'pending'
+            && incoming().isFeatured == false
+            && get(/databases/$(database)/documents/providers/$(incoming().providerId)).data.ownerUid == request.auth.uid
+          )
+        );
+      allow update: if isValidId(serviceId)
+        && isEmailVerified()
+        && isValidService(incoming())
+        && incoming().id == existing().id
+        && incoming().providerId == existing().providerId
+        && incoming().providerUid == existing().providerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().providerUid == request.auth.uid
+            && incoming().isFeatured == existing().isFeatured
+            && incoming().approvalStatus == existing().approvalStatus
+            && incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'title', 'slug', 'shortDescription', 'detailedDescription', 'imageUrl', 'pricingModel', 'minPriceNgn', 'maxPriceNgn', 'deliveryDays', 'revisionPolicy', 'features', 'deliverables', 'requirements', 'packages', 'status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(serviceId) && isEmailVerified() && (isAdmin() || existing().providerUid == request.auth.uid);
+    }
+
+    match /portfolios/{portfolioId} {
+      allow get: if isValidId(portfolioId);
+      allow list: if true;
+      allow create: if isValidId(portfolioId)
+        && isEmailVerified()
+        && isValidPortfolio(incoming())
+        && incoming().id == portfolioId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/providers/$(incoming().providerId))
+        && (
+          isAdmin() ||
+          (
+            incoming().providerUid == request.auth.uid
+            && get(/databases/$(database)/documents/providers/$(incoming().providerId)).data.ownerUid == request.auth.uid
+          )
+        );
+      allow update: if isValidId(portfolioId)
+        && isEmailVerified()
+        && isValidPortfolio(incoming())
+        && incoming().id == existing().id
+        && incoming().providerId == existing().providerId
+        && incoming().providerUid == existing().providerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().providerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'clientType', 'categoryId', 'technologies', 'previewImages', 'projectUrl', 'completionDate', 'achievements', 'isFeatured', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(portfolioId) && isEmailVerified() && (isAdmin() || existing().providerUid == request.auth.uid);
+    }
+
+    match /favorites/{favoriteId} {
+      allow get: if isValidId(favoriteId) && isSignedIn() && existing().customerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.customerUid == request.auth.uid;
+      allow create: if isValidId(favoriteId)
+        && isEmailVerified()
+        && isValidFavorite(incoming())
+        && incoming().id == favoriteId
+        && incoming().customerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/providers/$(incoming().providerId));
+      allow delete: if isValidId(favoriteId) && isEmailVerified() && existing().customerUid == request.auth.uid;
+    }
+
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && (isAdmin() || (isSignedIn() && (existing().customerUid == request.auth.uid || existing().providerUid == request.auth.uid)));
+      allow list: if isAdminEmail() || (isSignedIn() && (resource.data.customerUid == request.auth.uid || resource.data.providerUid == request.auth.uid));
+      allow create: if isValidId(enquiryId)
+        && isEmailVerified()
+        && isValidEnquiry(incoming())
+        && incoming().id == enquiryId
+        && incoming().customerUid == request.auth.uid
+        && incoming().status == 'enquiry_submitted'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/providers/$(incoming().providerId));
+      allow update: if isValidId(enquiryId)
+        && isEmailVerified()
+        && isValidEnquiry(incoming())
+        && incoming().id == existing().id
+        && incoming().customerUid == existing().customerUid
+        && incoming().providerId == existing().providerId
+        && incoming().providerUid == existing().providerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            (existing().customerUid == request.auth.uid || existing().providerUid == request.auth.uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    match /quotations/{quotationId} {
+      allow get: if isValidId(quotationId) && (isAdmin() || (isSignedIn() && (existing().customerUid == request.auth.uid || existing().providerUid == request.auth.uid)));
+      allow list: if isAdminEmail() || (isSignedIn() && (resource.data.customerUid == request.auth.uid || resource.data.providerUid == request.auth.uid));
+      allow create: if isValidId(quotationId)
+        && isEmailVerified()
+        && isValidQuotation(incoming())
+        && incoming().id == quotationId
+        && incoming().status == 'quotation_submitted'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/enquiries/$(incoming().enquiryId))
+        && (isAdmin() || incoming().providerUid == request.auth.uid);
+      allow update: if isValidId(quotationId)
+        && isEmailVerified()
+        && isValidQuotation(incoming())
+        && incoming().id == existing().id
+        && incoming().enquiryId == existing().enquiryId
+        && incoming().customerUid == existing().customerUid
+        && incoming().providerId == existing().providerId
+        && incoming().providerUid == existing().providerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().providerUid == request.auth.uid
+            && existing().status in ['quotation_submitted', 'changes_requested']
+            && incoming().status == 'quotation_submitted'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['scope', 'deliverables', 'lineItems', 'totalAmountNgn', 'deliveryDays', 'revisionTerms', 'validUntil', 'terms', 'status', 'updatedAt'])
+          ) ||
+          (
+            existing().customerUid == request.auth.uid
+            && existing().status == 'quotation_submitted'
+            && incoming().status in ['accepted', 'rejected', 'changes_requested']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'customerNote', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(quotationId) && isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (isAdmin() || (isSignedIn() && (existing().customerUid == request.auth.uid || existing().providerUid == request.auth.uid)));
+      allow list: if isAdminEmail() || (isSignedIn() && (resource.data.customerUid == request.auth.uid || resource.data.providerUid == request.auth.uid));
+      allow create: if isValidId(projectId)
+        && isEmailVerified()
+        && isValidProject(incoming())
+        && incoming().id == projectId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/providers/$(incoming().providerId))
+        && (isAdmin() || (incoming().customerUid == request.auth.uid && incoming().status in ['awaiting_payment', 'confirmed']));
+      allow update: if isValidId(projectId)
+        && isEmailVerified()
+        && isValidProject(incoming())
+        && incoming().id == existing().id
+        && incoming().customerUid == existing().customerUid
+        && incoming().providerId == existing().providerId
+        && incoming().providerUid == existing().providerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            !(existing().status in ['completed', 'cancelled', 'refunded'])
+            && (
+              (
+                existing().customerUid == request.auth.uid
+                && incoming().status in ['confirmed', 'revision_requested', 'completed', 'cancelled', 'disputed']
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'paidAmountNgn', 'milestones', 'customerFeedback', 'updatedAt'])
+              ) ||
+              (
+                existing().providerUid == request.auth.uid
+                && incoming().status in ['in_progress', 'submitted_for_review', 'disputed']
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'progressPercent', 'milestones', 'deliverableNotes', 'deliverableUrl', 'updatedAt'])
+              )
+            )
+          )
+        );
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    match /conversations/{conversationId} {
+      allow get: if isValidId(conversationId) && (isAdmin() || (isSignedIn() && (existing().customerUid == request.auth.uid || existing().providerUid == request.auth.uid)));
+      allow list: if isAdminEmail() || (isSignedIn() && (resource.data.customerUid == request.auth.uid || resource.data.providerUid == request.auth.uid));
+      allow create: if isValidId(conversationId)
+        && isEmailVerified()
+        && isValidConversation(incoming())
+        && incoming().id == conversationId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().customerUid == request.auth.uid || incoming().providerUid == request.auth.uid);
+      allow update: if isValidId(conversationId)
+        && isEmailVerified()
+        && isValidConversation(incoming())
+        && incoming().id == existing().id
+        && incoming().customerUid == existing().customerUid
+        && incoming().providerUid == existing().providerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            (existing().customerUid == request.auth.uid || existing().providerUid == request.auth.uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessageText', 'lastMessageAt', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(conversationId) && isAdmin();
+
+      match /messages/{messageId} {
+        allow get: if isValidId(conversationId) && isValidId(messageId) && (
+          isAdmin() ||
+          (
+            isSignedIn()
+            && exists(/databases/$(database)/documents/conversations/$(conversationId))
+            && (
+              get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+              get(/databases/$(database)/documents/conversations/$(conversationId)).data.providerUid == request.auth.uid
+            )
+          )
+        );
+        allow list: if isValidId(conversationId) && (
+          isAdmin() ||
+          (
+            isSignedIn()
+            && exists(/databases/$(database)/documents/conversations/$(conversationId))
+            && (
+              get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+              get(/databases/$(database)/documents/conversations/$(conversationId)).data.providerUid == request.auth.uid
+            )
+          )
+        );
+        allow create: if isValidId(conversationId)
+          && isValidId(messageId)
+          && isEmailVerified()
+          && isValidMessage(incoming())
+          && incoming().id == messageId
+          && incoming().senderUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/conversations/$(conversationId))
+          && (
+            isAdmin() ||
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.providerUid == request.auth.uid
+          );
+        allow update, delete: if false;
+      }
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().moderationStatus == 'published' || isAdmin() || (isSignedIn() && existing().customerUid == request.auth.uid));
+      allow list: if resource.data.moderationStatus == 'published' || isAdminEmail() || (isSignedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if isValidId(reviewId)
+        && isEmailVerified()
+        && isValidReview(incoming())
+        && incoming().id == reviewId
+        && incoming().projectId == reviewId
+        && incoming().customerUid == request.auth.uid
+        && incoming().moderationStatus == 'published'
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/projects/$(reviewId))
+        && get(/databases/$(database)/documents/projects/$(reviewId)).data.customerUid == request.auth.uid
+        && get(/databases/$(database)/documents/projects/$(reviewId)).data.status == 'completed';
+      allow update: if isValidId(reviewId)
+        && isAdmin()
+        && isValidReview(incoming())
+        && incoming().id == existing().id
+        && incoming().projectId == existing().projectId
+        && incoming().customerUid == existing().customerUid
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && (isAdmin() || (isSignedIn() && (existing().customerUid == request.auth.uid || existing().providerUid == request.auth.uid)));
+      allow list: if isAdminEmail() || (isSignedIn() && (resource.data.customerUid == request.auth.uid || resource.data.providerUid == request.auth.uid));
+      allow create: if isValidId(paymentId)
+        && isEmailVerified()
+        && isValidPayment(incoming())
+        && incoming().id == paymentId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/projects/$(incoming().projectId))
+        && (
+          isAdmin() ||
+          (
+            incoming().customerUid == request.auth.uid
+            && get(/databases/$(database)/documents/projects/$(incoming().projectId)).data.customerUid == request.auth.uid
+            && incoming().status == 'pending'
+          )
+        );
+      allow update: if isValidId(paymentId)
+        && isAdmin()
+        && isValidPayment(incoming())
+        && incoming().id == existing().id
+        && incoming().projectId == existing().projectId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /payouts/{payoutId} {
+      allow get: if isValidId(payoutId) && (isAdmin() || (isSignedIn() && existing().providerUid == request.auth.uid));
+      allow list: if isAdminEmail() || (isSignedIn() && resource.data.providerUid == request.auth.uid);
+      allow create: if isValidId(payoutId)
+        && isEmailVerified()
+        && isValidPayout(incoming())
+        && incoming().id == payoutId
+        && incoming().providerUid == request.auth.uid
+        && incoming().status == 'requested'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/providers/$(incoming().providerId))
+        && get(/databases/$(database)/documents/providers/$(incoming().providerId)).data.ownerUid == request.auth.uid;
+      allow update: if isValidId(payoutId)
+        && isAdmin()
+        && isValidPayout(incoming())
+        && incoming().id == existing().id
+        && incoming().providerId == existing().providerId
+        && incoming().providerUid == existing().providerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /disputes/{disputeId} {
+      allow get: if isValidId(disputeId) && (isAdmin() || (isSignedIn() && (existing().reporterUid == request.auth.uid || existing().customerUid == request.auth.uid || existing().providerUid == request.auth.uid)));
+      allow list: if isAdminEmail() || (isSignedIn() && (resource.data.reporterUid == request.auth.uid || resource.data.customerUid == request.auth.uid || resource.data.providerUid == request.auth.uid));
+      allow create: if isValidId(disputeId)
+        && isEmailVerified()
+        && isValidDispute(incoming())
+        && incoming().id == disputeId
+        && incoming().reporterUid == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(disputeId)
+        && isAdmin()
+        && isValidDispute(incoming())
+        && incoming().id == existing().id
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(disputeId) && isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (isAdmin() || (isSignedIn() && existing().recipientUid == request.auth.uid));
+      allow list: if isAdminEmail() || (isSignedIn() && resource.data.recipientUid == request.auth.uid);
+      allow create: if isValidId(notificationId)
+        && isEmailVerified()
+        && isValidNotification(incoming())
+        && incoming().id == notificationId
+        && incoming().isRead == false
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId)
+        && isEmailVerified()
+        && isValidNotification(incoming())
+        && incoming().id == existing().id
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin() ||
+          (
+            existing().recipientUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+          )
+        );
+      allow delete: if isValidId(notificationId) && isEmailVerified() && (isAdmin() || existing().recipientUid == request.auth.uid);
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdminEmail();
+      allow create: if isValidId(logId)
+        && isAdmin()
+        && isValidAuditLog(incoming())
+        && incoming().id == logId
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /platformSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
+      allow list: if isAdminEmail();
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidPlatformSetting(incoming())
+        && incoming().id == settingId
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && isAdmin()
+        && isValidPlatformSetting(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdminEmail();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().id == messageId
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(messageId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Digital Pen Tech",
+  "description": "Digital Pen Tech — Engineering the Future. Official software engineering services and multi-vendor digital services marketplace for Nigeria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
